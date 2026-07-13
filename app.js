@@ -1,5 +1,5 @@
 /* ============================================================
-   MEMORY MATCH: COZY FOREST — Sound Edition (Music Theory)
+   BLIND SOUNDS — Musical Memory Match
    Vanilla JS · Zero deps · Single IIFE · 12-TET Accurate
    ============================================================ */
 
@@ -20,17 +20,16 @@
       "F":"فا", "F#":"فا#", "G":"صول", "G#":"صول#", "A":"لا", "A#":"لا#", "B":"سي"
     };
 
-    var DEGREE_NAMES_MAJOR = ["الدرجة الأولى","الدرجة الثانية","الدرجة الثالثة","الرابعة","الخامسة","السادسة","السابعة"];
-    var DEGREE_NAMES_MINOR = ["الدرجة الأولى","الدرجة الثانية","المصغر الثالثة","الرابعة","الخامسة","المصغر السادسة","السابعة"];
+    var DEGREE_ARABIC = ["الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة"];
 
     var SCALES = {
-      major:   { name:"سلم كبير",   intervals:[0,2,4,5,7,9,11],  degreeNames: DEGREE_NAMES_MAJOR, qualities:["Major","minor","minor","Major","Major","minor","diminished"] },
-      minor:   { name:"سلم صغير",   intervals:[0,2,3,5,7,8,10],  degreeNames: DEGREE_NAMES_MINOR, qualities:["minor","diminished","Major","minor","minor","Major","Major"] },
-      dorian:  { name:"سلم دوريان", intervals:[0,2,3,5,7,9,10],  degreeNames: DEGREE_NAMES_MINOR, qualities:["minor","minor","Major","Major","minor","diminished","Major"] },
-      mixolydian:{ name:"سلم ميكсолديان",intervals:[0,2,4,5,7,9,10],degreeNames:DEGREE_NAMES_MAJOR,qualities:["Major","major","diminished","minor","minor","major","minor"] },
-      penta:   { name:"سلم بيناتوني",intervals:[0,2,4,7,9],      degreeNames:["الدرجة الأولى","الدرجة الثانية","الدرجة الثالثة","الخامسة","السادسة"], qualities:["Major","Major","Major","Major","Major"] },
-      blues:   { name:"سلم بلوز",    intervals:[0,3,5,6,7,10],   degreeNames:["الدرجة الأولى","المصغر الثالثة","الرابعة","المنقوص الخامسة","الخامسة","المصغر السابعة"], qualities:["Major","Major","Major","Major","Major","Major"] },
-      harmonic:{ name:"سلم هارموني صغير",intervals:[0,2,3,5,7,8,11],degreeNames:DEGREE_NAMES_MINOR,qualities:["minor","diminished","augmented","minor","Major","Major","diminished"] }
+      major:     { name:"سلم كبير",         intervals:[0,2,4,5,7,9,11] },
+      minor:     { name:"سلم صغير",         intervals:[0,2,3,5,7,8,10] },
+      dorian:    { name:"سلم دوريان",       intervals:[0,2,3,5,7,9,10] },
+      mixolydian:{ name:"سلم ميكсолديان",   intervals:[0,2,4,5,7,9,10] },
+      penta:     { name:"سلم بيناتوني",     intervals:[0,2,4,7,9] },
+      blues:     { name:"سلم بلوز",          intervals:[0,3,5,6,7,10] },
+      harmonic:  { name:"سلم هارموني صغير", intervals:[0,2,3,5,7,8,11] }
     };
 
     function midiToFreq(midi) {
@@ -64,8 +63,7 @@
           freq: Math.round(midiToFreq(midi) * 100) / 100,
           midi: midi,
           degree: i + 1,
-          degreeName: scale.degreeNames[i],
-          quality: scale.qualities[i]
+          degreeArabic: ARABIC_NAMES[noteName] + " درجة " + DEGREE_ARABIC[i]
         });
       }
       return notes;
@@ -81,16 +79,6 @@
       return result;
     }
 
-    function getCircleOfFourths(rootNote) {
-      var rootIdx = noteIndex(rootNote);
-      var result = [];
-      for (var i = 0; i < 12; i++) {
-        var idx = (rootIdx + i * 5) % 12;
-        result.push(NOTE_NAMES[idx]);
-      }
-      return result;
-    }
-
     return {
       NOTE_NAMES: NOTE_NAMES,
       ARABIC_NAMES: ARABIC_NAMES,
@@ -98,16 +86,13 @@
       midiToFreq: midiToFreq,
       noteIndex: noteIndex,
       generateScale: generateScale,
-      getCircleOfFifths: getCircleOfFifths,
-      getCircleOfFourths: getCircleOfFourths
+      getCircleOfFifths: getCircleOfFifths
     };
   })();
 
   /* ═══════════════════════════════════════════════════════════
      ROOT NOTES — 12 chromatic roots
      ═══════════════════════════════════════════════════════════ */
-
-  var ROOT_NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 
   var ROOT_LABELS = {
     "C":"دو","C#":"دو#","D":"ري","D#":"ري#","E":"مي","F":"فا",
@@ -124,9 +109,10 @@
     hard:   { pairs: 8,  label: "صعب" }
   };
 
+  /* Indie gradient palette */
   var COLORS = [
-    "#c97b63","#d4a574","#e8c170","#8fb87a",
-    "#7aaa94","#b39ddb","#f48fb1","#e57373"
+    "#e07b54","#d4a574","#c9a84c","#7aaa94",
+    "#6b8fbd","#9b7ec8","#d4759e","#e06b6b"
   ];
 
   /* ═══════════════════════════════════════════════════════════
@@ -149,7 +135,7 @@
      LOGGING
      ═══════════════════════════════════════════════════════════ */
 
-  var TAG = "CozyForest";
+  var TAG = "BlindSounds";
   function logI(m) { console.log("[" + TAG + "] " + m); }
   function logE(m) { console.error("[" + TAG + "] " + m); }
 
@@ -251,44 +237,6 @@
     }
   }
 
-  /* ── UI Sound Effects ─────────────────────────────────── */
-
-  function sfxFlip() {
-    var c = ensureAudio(); if (!c) return;
-    uiTone(c, 880, .05, "sine", .06);
-  }
-
-  function sfxMatch() {
-    var c = ensureAudio(); if (!c) return;
-    uiTone(c, 523, .4, "sine", .08);
-    uiTone(c, 659, .4, "sine", .08, .06);
-    uiTone(c, 784, .4, "sine", .08, .12);
-  }
-
-  function sfxFail() {
-    var c = ensureAudio(); if (!c) return;
-    uiTone(c, 440, .25, "triangle", .07);
-    uiTone(c, 370, .25, "triangle", .07, .1);
-  }
-
-  function sfxWin() {
-    var c = ensureAudio(); if (!c) return;
-    [523,659,784,1047].forEach(function (f, i) {
-      uiTone(c, f, .35, "sine", .1, i * .1);
-    });
-  }
-
-  function uiTone(c, freq, dur, type, vol, delay) {
-    var t = c.currentTime + (delay || 0);
-    var o = osc(c, type, freq);
-    var g = c.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + .006);
-    g.gain.exponentialRampToValueAtTime(.001, t + dur);
-    o.connect(g).connect(c.destination);
-    o.start(t); o.stop(t + dur + .02);
-  }
-
   /* ================================================================
      PARTICLES
      ================================================================ */
@@ -314,8 +262,8 @@
 
   function confetti() {
     var cx = innerWidth / 2, cy = innerHeight * .3;
-    var cols = ["#ffd54f","#ffb300","#ff8f00","#ff6f00","#f48fb1","#b39ddb"];
-    for (var i = 0; i < 45; i++) {
+    var cols = ["#e07b54","#d4a574","#c9a84c","#7aaa94","#6b8fbd","#9b7ec8","#d4759e"];
+    for (var i = 0; i < 50; i++) {
       (function (idx) {
         setTimeout(function () {
           var el = document.createElement("div");
@@ -325,15 +273,15 @@
           el.style.height = sz + "px";
           el.style.background = cols[idx % cols.length];
           el.style.borderRadius = Math.random() < .4 ? "2px" : "50%";
-          el.style.left = (cx + (Math.random() - .5) * 220) + "px";
+          el.style.left = (cx + (Math.random() - .5) * 260) + "px";
           el.style.top = (cy + (Math.random() - .5) * 60) + "px";
-          el.style.setProperty("--dx", ((Math.random() - .5) * 280) + "px");
-          el.style.setProperty("--dy", (80 + Math.random() * 180) + "px");
+          el.style.setProperty("--dx", ((Math.random() - .5) * 300) + "px");
+          el.style.setProperty("--dy", (80 + Math.random() * 200) + "px");
           el.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
           el.style.animation = "fall " + (2 + Math.random() * 1.5) + "s ease-out forwards";
           document.body.appendChild(el);
           setTimeout(function () { el.remove(); }, 4000);
-        }, idx * 16);
+        }, idx * 14);
       })(i);
     }
   }
@@ -353,7 +301,7 @@
     display.forEach(function (n) {
       html += '<span class="scale-note">' +
         '<span class="scale-note-name">' + n.name + '</span>' +
-        '<span class="scale-note-arabic">' + n.arabicName + '</span>' +
+        '<span class="scale-note-arabic">' + n.degreeArabic + '</span>' +
         '<span class="scale-note-freq">' + n.freq + ' Hz</span>' +
         '</span>';
     });
@@ -386,8 +334,7 @@
         freq: note.freq,
         midi: note.midi,
         degree: note.degree,
-        degreeName: note.degreeName,
-        quality: note.quality,
+        degreeArabic: note.degreeArabic,
         color: COLORS[i % COLORS.length]
       };
       deck.push(obj);
@@ -427,7 +374,7 @@
       var inner = document.createElement("div");
       inner.className = "card-inner";
 
-      /* Face 1: Back (wood) */
+      /* Face 1: Back */
       var back = document.createElement("div");
       back.className = "card-face card-back";
       var deco = document.createElement("div");
@@ -442,7 +389,7 @@
       toneIcon.textContent = "\u266A";
       front.appendChild(toneIcon);
 
-      /* Face 3: Note (matched — shows note name + theory info) */
+      /* Face 3: Note (matched — shows note name + degree) */
       var note = document.createElement("div");
       note.className = "card-face card-note";
       note.style.background = c.color + "18";
@@ -452,20 +399,15 @@
       noteName.className = "note-name";
       noteName.textContent = c.name;
 
-      var noteArabic = document.createElement("span");
-      noteArabic.className = "note-arabic";
-      noteArabic.textContent = c.arabicName;
-
       var noteDegree = document.createElement("span");
       noteDegree.className = "note-degree";
-      noteDegree.textContent = c.degreeName + ' (' + c.quality + ')';
+      noteDegree.textContent = c.degreeArabic;
 
       var noteFreq = document.createElement("span");
       noteFreq.className = "note-freq";
       noteFreq.textContent = c.freq + " Hz";
 
       note.appendChild(noteName);
-      note.appendChild(noteArabic);
       note.appendChild(noteDegree);
       note.appendChild(noteFreq);
 
@@ -515,10 +457,9 @@
     if (locked || c.flipped || c.matched || c === first) return;
     if (!started) { started = true; startTick(); }
 
-    /* flip + play tone */
+    /* flip + play tone only */
     c.flipped = true;
     c.el.classList.add("flipped", "sound");
-    sfxFlip();
     playNote(c.freq);
 
     /* remove sound ring class after anim */
@@ -544,11 +485,10 @@
     second.matched = true;
     first.el.classList.add("matched");
     second.el.classList.add("matched");
-    first.el.setAttribute("aria-label", first.name + " " + first.arabicName);
-    second.el.setAttribute("aria-label", second.name + " " + second.arabicName);
+    first.el.setAttribute("aria-label", first.degreeArabic);
+    second.el.setAttribute("aria-label", second.degreeArabic);
 
     matched++;
-    sfxMatch();
 
     var r1 = first.el.getBoundingClientRect();
     var r2 = second.el.getBoundingClientRect();
@@ -561,7 +501,6 @@
   function onMismatch() {
     first.el.classList.add("wrong");
     second.el.classList.add("wrong");
-    sfxFail();
 
     setTimeout(function () {
       if (first) { first.flipped = false; first.el.classList.remove("flipped", "wrong"); }
@@ -582,7 +521,6 @@
 
   function onWin() {
     stopTick();
-    sfxWin();
     confetti();
     dom.overlayMsg.textContent =
       "الحركات: " + moves + "  |  الوقت: " + fmtTime(seconds);
