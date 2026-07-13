@@ -1,5 +1,5 @@
 /* ============================================================
-   MEMORY MATCH: COZY FOREST — Sound Edition
+   MEMORY MATCH: COZY FOREST — Sound Edition (Music Theory)
    Theme: Warm wood / Hand-drawn / Musical
    ============================================================ */
 
@@ -51,7 +51,7 @@ body {
 /* ── App Shell ───────────────────────────────────────── */
 #app {
   width: 100%;
-  max-width: 500px;
+  max-width: 560px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -66,6 +66,11 @@ body {
   font-weight: 700;
   color: var(--bark);
 }
+.subtitle {
+  font-size: .85rem;
+  color: var(--wood-light);
+  margin-top: .15rem;
+}
 
 /* ── Settings ────────────────────────────────────────── */
 .settings {
@@ -79,10 +84,29 @@ body {
   border: 1px solid rgba(109,76,65,.1);
 }
 
+.settings-row {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+
+.settings-label {
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--wood-light);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
 .btn-group, .sel-group {
   display: flex;
   gap: .35rem;
   justify-content: center;
+  flex-wrap: wrap;
+}
+
+.root-group {
+  flex-wrap: wrap;
 }
 
 .btn {
@@ -96,7 +120,15 @@ body {
   transition: all var(--ui);
   flex: 1;
   max-width: 120px;
+  min-width: 42px;
   text-align: center;
+}
+
+.root-group .btn {
+  flex: 0 0 auto;
+  min-width: 42px;
+  padding: .35rem .55rem;
+  font-size: .78rem;
 }
 
 .btn:hover { border-color: var(--gold); }
@@ -115,6 +147,74 @@ body {
   background: var(--cream);
   color: var(--wood-dark);
   font-size: .82rem;
+}
+
+/* ── Scale Info Box ──────────────────────────────────── */
+.scale-info-box {
+  width: 100%;
+  padding: .7rem .8rem;
+  background: linear-gradient(135deg, var(--cream-dark), #f5ede0);
+  border-radius: 12px;
+  border: 1px solid rgba(109,76,65,.12);
+  font-size: .78rem;
+  line-height: 1.6;
+}
+
+.scale-info-title {
+  font-weight: 700;
+  color: var(--bark);
+  margin-bottom: .35rem;
+  font-size: .85rem;
+}
+
+.scale-info-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .35rem;
+}
+
+.scale-note {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--cream);
+  border: 1px solid var(--wood-light);
+  border-radius: 8px;
+  padding: .25rem .45rem;
+  min-width: 52px;
+}
+
+.scale-note-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .9rem;
+  color: var(--bark);
+}
+
+.scale-note-arabic {
+  font-size: .7rem;
+  color: var(--wood);
+}
+
+.scale-note-freq {
+  font-size: .6rem;
+  color: var(--wood-light);
+}
+
+.scale-info-circle {
+  color: var(--wood-light);
+  font-size: .72rem;
+}
+
+.circle-label {
+  font-weight: 600;
+  color: var(--wood);
+}
+
+.circle-item {
+  font-family: var(--font-display);
+  color: var(--wood);
 }
 
 /* ── Stats ───────────────────────────────────────────── */
@@ -226,24 +326,38 @@ body {
   transition: opacity .3s;
 }
 
-/* Face 3: Note (matched) */
+/* Face 3: Note (matched — shows note name + theory) */
 .card-note {
   transform: rotateY(180deg);
   opacity: 0;
   transition: opacity .4s ease;
   border: 2px solid transparent;
+  gap: 1px;
+  padding: .3rem;
 }
 
 .card-note .note-name {
   font-family: var(--font-display);
-  font-size: clamp(1.1rem, 4vw, 1.7rem);
+  font-size: clamp(1.1rem, 4vw, 1.5rem);
   font-weight: 700;
   color: var(--bark);
   line-height: 1.2;
 }
 
+.card-note .note-arabic {
+  font-size: clamp(.7rem, 2vw, .85rem);
+  color: var(--wood);
+  line-height: 1.2;
+}
+
+.card-note .note-degree {
+  font-size: clamp(.5rem, 1.5vw, .65rem);
+  color: var(--wood-light);
+  line-height: 1.2;
+}
+
 .card-note .note-freq {
-  font-size: clamp(.6rem, 1.8vw, .75rem);
+  font-size: clamp(.5rem, 1.5vw, .65rem);
   color: var(--wood-light);
   margin-top: 2px;
 }
@@ -403,6 +517,8 @@ body {
   .board { padding: .75rem; }
   .stat-box { padding: .3rem .65rem; font-size: .8rem; }
   .btn { padding: .3rem .6rem; font-size: .78rem; }
+  .root-group .btn { min-width: 36px; padding: .3rem .4rem; font-size: .72rem; }
   .sel { font-size: .78rem; padding: .3rem .4rem; }
   .settings { padding: .6rem; }
+  .scale-info-box { font-size: .72rem; padding: .5rem .6rem; }
 }

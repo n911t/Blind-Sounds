@@ -11,29 +11,60 @@
   <div id="app">
     <header class="header">
       <h1 class="title">صيد الذاكرة: غابة الدفء</h1>
+      <p class="subtitle">تعلم الموسيقى بالصوت</p>
     </header>
 
     <div class="settings">
-      <div class="btn-group" id="diffGroup">
-        <button class="btn active" data-v="easy">سهل</button>
-        <button class="btn" data-v="medium">متوسط</button>
-        <button class="btn" data-v="hard">صعب</button>
+      <div class="settings-row">
+        <div class="settings-label">الصعوبة</div>
+        <div class="btn-group" id="diffGroup">
+          <button class="btn active" data-v="easy">سهل</button>
+          <button class="btn" data-v="medium">متوسط</button>
+          <button class="btn" data-v="hard">صعب</button>
+        </div>
       </div>
-      <div class="sel-group">
-        <select id="scaleSel" class="sel">
-          <option value="major">سلم كبير (رياحي)</option>
-          <option value="minor">سلم صغير (نغменي)</option>
-          <option value="penta">سلم بيناتوني</option>
-          <option value="blues">سلم بلوز</option>
-        </select>
-        <select id="instSel" class="sel">
-          <option value="piano">بيانو</option>
-          <option value="guitar">قيثارة</option>
-          <option value="flute">فلوت</option>
-          <option value="xylo">جرس خشبي</option>
-        </select>
+
+      <div class="settings-row">
+        <div class="settings-label">النغمة الأساسية</div>
+        <div class="btn-group root-group" id="rootGroup">
+          <button class="btn active" data-v="C">دو</button>
+          <button class="btn" data-v="C#">دو#</button>
+          <button class="btn" data-v="D">ري</button>
+          <button class="btn" data-v="D#">ري#</button>
+          <button class="btn" data-v="E">مي</button>
+          <button class="btn" data-v="F">فا</button>
+          <button class="btn" data-v="F#">فا#</button>
+          <button class="btn" data-v="G">صول</button>
+          <button class="btn" data-v="G#">صول#</button>
+          <button class="btn" data-v="A">لا</button>
+          <button class="btn" data-v="A#">لا#</button>
+          <button class="btn" data-v="B">سي</button>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-label">السلم الموسيقي</div>
+        <div class="sel-group">
+          <select id="scaleSel" class="sel">
+            <option value="major">سلم كبير (مايور)</option>
+            <option value="minor">سلم صغير (مينور)</option>
+            <option value="dorian">سلم دوريان</option>
+            <option value="mixolydian">سلم ميكсолديان</option>
+            <option value="penta">سلم بيناتوني</option>
+            <option value="blues">سلم بلوز</option>
+            <option value="harmonic">سلم هارموني صغير</option>
+          </select>
+          <select id="instSel" class="sel">
+            <option value="piano">بيانو</option>
+            <option value="guitar">قيثارة</option>
+            <option value="flute">فلوت</option>
+            <option value="xylo">جرس خشبي</option>
+          </select>
+        </div>
       </div>
     </div>
+
+    <div class="scale-info-box" id="scaleInfo"></div>
 
     <div class="stats">
       <div class="stat-box">

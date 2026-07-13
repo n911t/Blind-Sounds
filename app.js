@@ -1,47 +1,117 @@
 /* ============================================================
-   MEMORY MATCH: COZY FOREST — Sound Edition
-   Vanilla JS · Zero deps · Single IIFE
+   MEMORY MATCH: COZY FOREST — Sound Edition (Music Theory)
+   Vanilla JS · Zero deps · Single IIFE · 12-TET Accurate
    ============================================================ */
 
 ;(function () {
   "use strict";
 
   /* ═══════════════════════════════════════════════════════════
-     NOTES — Western 12-TET, A4 = 440 Hz
+     THEORY — Accurate 12-TET Music Engine
+     A4 = 440 Hz · Equal Temperament
      ═══════════════════════════════════════════════════════════ */
 
-  var N = {
-    C4:  { name: "\u062F\u0648",           freq: 261.63 },
-    D4:  { name: "\u0631\u064A",           freq: 293.66 },
-    Eb4: { name: "\u0645\u064A\u266D",     freq: 311.13 },
-    E4:  { name: "\u0645\u064A",           freq: 329.63 },
-    F4:  { name: "\u0641\u0627",           freq: 349.23 },
-    G4:  { name: "\u0633\u0648\u0644",     freq: 392.00 },
-    Ab4: { name: "\u0644\u0627\u266D",     freq: 415.30 },
-    A4:  { name: "\u0644\u0627",           freq: 440.00 },
-    Bb4: { name: "\u0633\u064A\u266D",     freq: 466.16 },
-    B4:  { name: "\u0633\u064A",           freq: 493.88 },
-    C5:  { name: "\u062F\u0648",           freq: 523.25 },
-    D5:  { name: "\u0631\u064A",           freq: 587.33 },
-    E5:  { name: "\u0645\u064A",           freq: 659.25 },
-    F5:  { name: "\u0641\u0627",           freq: 698.46 },
-    G5:  { name: "\u0633\u0648\u0644",     freq: 783.99 },
-    A5:  { name: "\u0644\u0627",           freq: 880.00 }
-  };
+  var THEORY = (function () {
+
+    var NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+
+    var ARABIC_NAMES = {
+      "C":"دو", "C#":"دو#", "D":"ري", "D#":"ري#", "E":"مي",
+      "F":"فا", "F#":"فا#", "G":"صول", "G#":"صول#", "A":"لا", "A#":"لا#", "B":"سي"
+    };
+
+    var DEGREE_NAMES_MAJOR = ["الدرجة الأولى","الدرجة الثانية","الدرجة الثالثة","الرابعة","الخامسة","السادسة","السابعة"];
+    var DEGREE_NAMES_MINOR = ["الدرجة الأولى","الدرجة الثانية","المصغر الثالثة","الرابعة","الخامسة","المصغر السادسة","السابعة"];
+
+    var SCALES = {
+      major:   { name:"سلم كبير",   intervals:[0,2,4,5,7,9,11],  degreeNames: DEGREE_NAMES_MAJOR, qualities:["Major","minor","minor","Major","Major","minor","diminished"] },
+      minor:   { name:"سلم صغير",   intervals:[0,2,3,5,7,8,10],  degreeNames: DEGREE_NAMES_MINOR, qualities:["minor","diminished","Major","minor","minor","Major","Major"] },
+      dorian:  { name:"سلم دوريان", intervals:[0,2,3,5,7,9,10],  degreeNames: DEGREE_NAMES_MINOR, qualities:["minor","minor","Major","Major","minor","diminished","Major"] },
+      mixolydian:{ name:"سلم ميكсолديان",intervals:[0,2,4,5,7,9,10],degreeNames:DEGREE_NAMES_MAJOR,qualities:["Major","major","diminished","minor","minor","major","minor"] },
+      penta:   { name:"سلم بيناتوني",intervals:[0,2,4,7,9],      degreeNames:["الدرجة الأولى","الدرجة الثانية","الدرجة الثالثة","الخامسة","السادسة"], qualities:["Major","Major","Major","Major","Major"] },
+      blues:   { name:"سلم بلوز",    intervals:[0,3,5,6,7,10],   degreeNames:["الدرجة الأولى","المصغر الثالثة","الرابعة","المنقوص الخامسة","الخامسة","المصغر السابعة"], qualities:["Major","Major","Major","Major","Major","Major"] },
+      harmonic:{ name:"سلم هارموني صغير",intervals:[0,2,3,5,7,8,11],degreeNames:DEGREE_NAMES_MINOR,qualities:["minor","diminished","augmented","minor","Major","Major","diminished"] }
+    };
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function noteIndex(name) {
+      var base = name.replace(/#|b/g, "");
+      var idx = NOTE_NAMES.indexOf(base);
+      if (idx === -1) idx = 0;
+      if (name.indexOf("#") !== -1) idx = (idx + 1) % 12;
+      if (name.indexOf("b") !== -1) idx = (idx + 11) % 12;
+      return idx;
+    }
+
+    function generateScale(rootNote, scaleType) {
+      var scale = SCALES[scaleType];
+      if (!scale) return [];
+      var rootIdx = noteIndex(rootNote);
+      var octave = 4;
+      var notes = [];
+      for (var i = 0; i < scale.intervals.length; i++) {
+        var semitones = scale.intervals[i];
+        var noteIdx = (rootIdx + semitones) % 12;
+        var noteName = NOTE_NAMES[noteIdx];
+        var midi = (octave + 1) * 12 + noteIdx;
+        if (noteIdx < rootIdx && i > 0) midi += 12;
+        notes.push({
+          name: noteName,
+          arabicName: ARABIC_NAMES[noteName],
+          freq: Math.round(midiToFreq(midi) * 100) / 100,
+          midi: midi,
+          degree: i + 1,
+          degreeName: scale.degreeNames[i],
+          quality: scale.qualities[i]
+        });
+      }
+      return notes;
+    }
+
+    function getCircleOfFifths(rootNote) {
+      var rootIdx = noteIndex(rootNote);
+      var result = [];
+      for (var i = 0; i < 12; i++) {
+        var idx = (rootIdx + i * 7) % 12;
+        result.push(NOTE_NAMES[idx]);
+      }
+      return result;
+    }
+
+    function getCircleOfFourths(rootNote) {
+      var rootIdx = noteIndex(rootNote);
+      var result = [];
+      for (var i = 0; i < 12; i++) {
+        var idx = (rootIdx + i * 5) % 12;
+        result.push(NOTE_NAMES[idx]);
+      }
+      return result;
+    }
+
+    return {
+      NOTE_NAMES: NOTE_NAMES,
+      ARABIC_NAMES: ARABIC_NAMES,
+      SCALES: SCALES,
+      midiToFreq: midiToFreq,
+      noteIndex: noteIndex,
+      generateScale: generateScale,
+      getCircleOfFifths: getCircleOfFifths,
+      getCircleOfFourths: getCircleOfFourths
+    };
+  })();
 
   /* ═══════════════════════════════════════════════════════════
-     SCALES
+     ROOT NOTES — 12 chromatic roots
      ═══════════════════════════════════════════════════════════ */
 
-  var SCALES = {
-    major: { label: "\u0633\u0644\u0645 \u0643\u0628\u064A\u0631",
-             keys: ["C4","D4","E4","F4","G4","A4","B4","C5"] },
-    minor: { label: "\u0633\u0644\u0645 \u0635\u063A\u064A\u0631",
-             keys: ["A4","B4","C5","D5","E5","F5","G5","A5"] },
-    penta: { label: "\u0628\u064A\u0646\u0627\u062A\u0648\u0646\u064A",
-             keys: ["C4","D4","E4","G4","A4","C5"] },
-    blues: { label: "\u0628\u0644\u0648\u0632",
-             keys: ["C4","Eb4","F4","Gb4","G4","Bb4","C5"] }
+  var ROOT_NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+
+  var ROOT_LABELS = {
+    "C":"دو","C#":"دو#","D":"ري","D#":"ري#","E":"مي","F":"فا",
+    "F#":"فا#","G":"صول","G#":"صول#","A":"لا","A#":"لا#","B":"سي"
   };
 
   /* ═══════════════════════════════════════════════════════════
@@ -49,9 +119,9 @@
      ═══════════════════════════════════════════════════════════ */
 
   var DIFF = {
-    easy:   { pairs: 4,  label: "\u0633\u0647\u0644" },
-    medium: { pairs: 6,  label: "\u0645\u062A\u0648\u0633\u0637" },
-    hard:   { pairs: 8,  label: "\u0635\u0639\u0628" }
+    easy:   { pairs: 4,  label: "سهل" },
+    medium: { pairs: 6,  label: "متوسط" },
+    hard:   { pairs: 8,  label: "صعب" }
   };
 
   var COLORS = [
@@ -66,7 +136,7 @@
   var cards = [], first = null, second = null, locked = false;
   var moves = 0, matched = 0, totalPairs = 4;
   var seconds = 0, tickId = null, started = false;
-  var diff = "easy", scaleKey = "major", inst = "piano";
+  var diff = "easy", scaleType = "major", rootNote = "C", inst = "piano";
 
   /* ═══════════════════════════════════════════════════════════
      DOM
@@ -98,15 +168,13 @@
     return ctx;
   }
 
-  /** Simple oscillator helper */
-  function osc(c, type, freq, startTime) {
+  function osc(c, type, freq) {
     var o = c.createOscillator();
     o.type = type;
     o.frequency.value = freq;
     return o;
   }
 
-  /** Exponential fade-out gain */
   function fadeGain(c, startTime, vol, dur) {
     var g = c.createGain();
     g.gain.setValueAtTime(0, startTime);
@@ -118,19 +186,19 @@
   /* ── Instrument Synths ────────────────────────────────── */
 
   function synthPiano(c, t, freq, dur) {
-    var o1 = osc(c, "sine", freq, t);
+    var o1 = osc(c, "sine", freq);
     var g1 = fadeGain(c, t, .13, dur);
     o1.connect(g1).connect(c.destination);
     o1.start(t); o1.stop(t + dur + .05);
 
-    var o2 = osc(c, "triangle", freq * 2, t);
+    var o2 = osc(c, "triangle", freq * 2);
     var g2 = fadeGain(c, t, .04, dur * .6);
     o2.connect(g2).connect(c.destination);
     o2.start(t); o2.stop(t + dur * .6 + .05);
   }
 
   function synthGuitar(c, t, freq, dur) {
-    var o = osc(c, "sawtooth", freq, t);
+    var o = osc(c, "sawtooth", freq);
     var f = c.createBiquadFilter();
     f.type = "lowpass";
     f.frequency.value = freq * 3.5;
@@ -141,8 +209,8 @@
   }
 
   function synthFlute(c, t, freq, dur) {
-    var o = osc(c, "sine", freq, t);
-    var vib = osc(c, "sine", 5, t);
+    var o = osc(c, "sine", freq);
+    var vib = osc(c, "sine", 5);
     var vibG = c.createGain();
     vibG.gain.value = 3;
     vib.connect(vibG).connect(o.frequency);
@@ -159,12 +227,12 @@
   }
 
   function synthXylo(c, t, freq, dur) {
-    var o = osc(c, "triangle", freq, t);
+    var o = osc(c, "triangle", freq);
     var g = fadeGain(c, t, .14, dur * .55);
     o.connect(g).connect(c.destination);
     o.start(t); o.stop(t + dur * .55 + .05);
 
-    var o2 = osc(c, "sine", freq * 3, t);
+    var o2 = osc(c, "sine", freq * 3);
     var g2 = fadeGain(c, t, .03, dur * .25);
     o2.connect(g2).connect(c.destination);
     o2.start(t); o2.stop(t + dur * .25 + .05);
@@ -185,20 +253,34 @@
 
   /* ── UI Sound Effects ─────────────────────────────────── */
 
-  function sfxFlip()  { var c = ensureAudio(); if (!c) return; tone(c, 880, .05, "sine", .06); }
-  function sfxMatch() { var c = ensureAudio(); if (!c) return; var t = c.currentTime;
-    tone(c, 523, .4, "sine", .08); tone(c, 659, .4, "sine", .08, .06); tone(c, 784, .4, "sine", .08, .12);
-  }
-  function sfxFail()  { var c = ensureAudio(); if (!c) return; var t = c.currentTime;
-    tone(c, 440, .25, "triangle", .07); tone(c, 370, .25, "triangle", .07, .1);
-  }
-  function sfxWin()   { var c = ensureAudio(); if (!c) return;
-    [523,659,784,1047].forEach(function (f, i) { tone(c, f, .35, "sine", .1, i * .1); });
+  function sfxFlip() {
+    var c = ensureAudio(); if (!c) return;
+    uiTone(c, 880, .05, "sine", .06);
   }
 
-  function tone(c, freq, dur, type, vol) {
-    var t = c.currentTime;
-    var o = osc(c, type, freq, t);
+  function sfxMatch() {
+    var c = ensureAudio(); if (!c) return;
+    uiTone(c, 523, .4, "sine", .08);
+    uiTone(c, 659, .4, "sine", .08, .06);
+    uiTone(c, 784, .4, "sine", .08, .12);
+  }
+
+  function sfxFail() {
+    var c = ensureAudio(); if (!c) return;
+    uiTone(c, 440, .25, "triangle", .07);
+    uiTone(c, 370, .25, "triangle", .07, .1);
+  }
+
+  function sfxWin() {
+    var c = ensureAudio(); if (!c) return;
+    [523,659,784,1047].forEach(function (f, i) {
+      uiTone(c, f, .35, "sine", .1, i * .1);
+    });
+  }
+
+  function uiTone(c, freq, dur, type, vol, delay) {
+    var t = c.currentTime + (delay || 0);
+    var o = osc(c, type, freq);
     var g = c.createGain();
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vol, t + .006);
@@ -257,28 +339,62 @@
   }
 
   /* ================================================================
+     SCALE INFO DISPLAY
+     ================================================================ */
+
+  function updateScaleInfo() {
+    var scale = THEORY.generateScale(rootNote, scaleType);
+    var diffPairs = DIFF[diff].pairs;
+    var display = scale.slice(0, diffPairs);
+
+    var html = '<div class="scale-info-title">' +
+      THEORY.SCALES[scaleType].name + ' — ' + ROOT_LABELS[rootNote] + '</div>';
+    html += '<div class="scale-info-notes">';
+    display.forEach(function (n) {
+      html += '<span class="scale-note">' +
+        '<span class="scale-note-name">' + n.name + '</span>' +
+        '<span class="scale-note-arabic">' + n.arabicName + '</span>' +
+        '<span class="scale-note-freq">' + n.freq + ' Hz</span>' +
+        '</span>';
+    });
+    html += '</div>';
+    html += '<div class="scale-info-circle">';
+    html += '<span class="circle-label">دوائر الموسيقى:</span> ';
+    html += '<span class="circle-item">الدوائر الخامس: ' +
+      THEORY.getCircleOfFifths(rootNote).slice(0, 7).join(' → ') + '</span>';
+    html += '</div>';
+
+    dom.scaleInfo.innerHTML = html;
+  }
+
+  /* ================================================================
      DECK
      ================================================================ */
 
   function makeDeck() {
-    var scale = SCALES[scaleKey];
+    var scale = THEORY.generateScale(rootNote, scaleType);
     var n = DIFF[diff].pairs;
-    totalPairs = n;
-
-    /* pick first n keys, cap at available */
-    var keys = scale.keys.slice(0, Math.min(n, scale.keys.length));
-    totalPairs = keys.length;
+    totalPairs = Math.min(n, scale.length);
 
     var deck = [];
-    keys.forEach(function (key, i) {
-      var note = N[key];
-      if (!note) return;
-      var obj = { type: i, key: key, name: note.name, freq: note.freq, color: COLORS[i % COLORS.length] };
+    for (var i = 0; i < totalPairs; i++) {
+      var note = scale[i];
+      var obj = {
+        type: i,
+        name: note.name,
+        arabicName: note.arabicName,
+        freq: note.freq,
+        midi: note.midi,
+        degree: note.degree,
+        degreeName: note.degreeName,
+        quality: note.quality,
+        color: COLORS[i % COLORS.length]
+      };
       deck.push(obj);
       deck.push(Object.assign({}, obj));
-    });
+    }
 
-    /* Fisher-Yates */
+    /* Fisher-Yates shuffle */
     for (var j = deck.length - 1; j > 0; j--) {
       var k = Math.floor(Math.random() * (j + 1));
       var tmp = deck[j]; deck[j] = deck[k]; deck[k] = tmp;
@@ -305,7 +421,7 @@
       root.className = "card";
       root.tabIndex = 0;
       root.setAttribute("role", "button");
-      root.setAttribute("aria-label", "\u0628\u0637\u0627\u0642\u0629 \u0645\u062E\u0641\u064A\u0629");
+      root.setAttribute("aria-label", "بطاقة مخفية");
       root.dataset.idx = c.idx;
 
       var inner = document.createElement("div");
@@ -326,18 +442,31 @@
       toneIcon.textContent = "\u266A";
       front.appendChild(toneIcon);
 
-      /* Face 3: Note (matched — shows note name) */
+      /* Face 3: Note (matched — shows note name + theory info) */
       var note = document.createElement("div");
       note.className = "card-face card-note";
       note.style.background = c.color + "18";
       note.style.borderColor = c.color;
+
       var noteName = document.createElement("span");
       noteName.className = "note-name";
       noteName.textContent = c.name;
+
+      var noteArabic = document.createElement("span");
+      noteArabic.className = "note-arabic";
+      noteArabic.textContent = c.arabicName;
+
+      var noteDegree = document.createElement("span");
+      noteDegree.className = "note-degree";
+      noteDegree.textContent = c.degreeName + ' (' + c.quality + ')';
+
       var noteFreq = document.createElement("span");
       noteFreq.className = "note-freq";
-      noteFreq.textContent = Math.round(c.freq) + " Hz";
+      noteFreq.textContent = c.freq + " Hz";
+
       note.appendChild(noteName);
+      note.appendChild(noteArabic);
+      note.appendChild(noteDegree);
       note.appendChild(noteFreq);
 
       inner.appendChild(back);
@@ -415,8 +544,8 @@
     second.matched = true;
     first.el.classList.add("matched");
     second.el.classList.add("matched");
-    first.el.setAttribute("aria-label", first.name);
-    second.el.setAttribute("aria-label", second.name);
+    first.el.setAttribute("aria-label", first.name + " " + first.arabicName);
+    second.el.setAttribute("aria-label", second.name + " " + second.arabicName);
 
     matched++;
     sfxMatch();
@@ -456,8 +585,7 @@
     sfxWin();
     confetti();
     dom.overlayMsg.textContent =
-      "\u0627\u0644\u062D\u0631\u0643\u0627\u062A: " + moves +
-      "  |  \u0627\u0644\u0648\u0642\u062A: " + fmtTime(seconds);
+      "الحركات: " + moves + "  |  الوقت: " + fmtTime(seconds);
     dom.overlay.classList.remove("hidden");
     logI("Victory — " + moves + " moves, " + seconds + "s");
   }
@@ -479,9 +607,10 @@
     dom.moves.textContent = "0";
     dom.timer.textContent = "0:00";
     dom.overlay.classList.add("hidden");
+    updateScaleInfo();
     cards = makeDeck();
     render();
-    logI("New game — " + totalPairs + " pairs, " + scaleKey + ", " + inst);
+    logI("New game — " + totalPairs + " pairs, " + rootNote + " " + scaleType + ", " + inst);
   }
 
   /* ================================================================
@@ -499,15 +628,25 @@
       });
     });
 
-    /* scale */
+    /* scale type */
     dom.scaleSel.addEventListener("change", function () {
-      scaleKey = dom.scaleSel.value;
+      scaleType = dom.scaleSel.value;
       restart();
     });
 
     /* instrument — no restart, just change timbre */
     dom.instSel.addEventListener("change", function () {
       inst = dom.instSel.value;
+    });
+
+    /* root note buttons */
+    dom.rootBtns.querySelectorAll(".btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        dom.rootBtns.querySelectorAll(".btn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        rootNote = btn.dataset.v;
+        restart();
+      });
     });
   }
 
@@ -516,14 +655,16 @@
      ================================================================ */
 
   function init() {
-    dom.grid      = $("grid");
-    dom.moves     = $("moves");
-    dom.timer     = $("timer");
-    dom.overlay   = $("overlay");
+    dom.grid       = $("grid");
+    dom.moves      = $("moves");
+    dom.timer      = $("timer");
+    dom.overlay    = $("overlay");
     dom.overlayMsg = $("overlayMsg");
-    dom.diffBtns  = $("diffGroup");
-    dom.scaleSel  = $("scaleSel");
-    dom.instSel   = $("instSel");
+    dom.diffBtns   = $("diffGroup");
+    dom.scaleSel   = $("scaleSel");
+    dom.instSel    = $("instSel");
+    dom.rootBtns   = $("rootGroup");
+    dom.scaleInfo  = $("scaleInfo");
 
     $("restartBtn").addEventListener("click", restart);
     $("overlayRestart").addEventListener("click", restart);
@@ -532,9 +673,10 @@
     document.body.addEventListener("click", function () { ensureAudio(); }, { once: true });
 
     setupSettings();
+    updateScaleInfo();
     cards = makeDeck();
     render();
-    logI("Ready — " + totalPairs + " pairs");
+    logI("Ready — " + totalPairs + " pairs, " + rootNote + " " + scaleType);
   }
 
   if (document.readyState === "loading") {
